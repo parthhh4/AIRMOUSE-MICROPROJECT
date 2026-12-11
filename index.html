@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirControl – touchless computer interaction</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23a78bfa'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#/" aria-label="AirControl home">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><circle cx="16" cy="16" r="4.5" fill="#a78bfa"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+    <span>AirControl</span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#/" data-route="/">Home</a>
+    <a href="#/dashboard" data-route="/dashboard">Dashboard</a>
+    <a href="#/gestures" data-route="/gestures">Gestures</a>
+    <a href="#/analytics" data-route="/analytics">Analytics</a>
+  </nav>
+  <button class="btn small" id="navCam" type="button">Start camera</button>
+</header>
+
+<main>
+<!-- ============================ LANDING ============================ -->
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1>Control your screen with the wave of a hand.</h1>
+      <p class="lead">AirControl reads your hand through an ordinary webcam and turns it into a cursor, clicks and scrolling. No mouse, no keyboard, no special hardware.</p>
+      <div class="row">
+        <button class="btn primary big" id="startExperience" type="button">Start experience</button>
+        <a class="btn ghost big" href="#/gestures">See the gestures</a>
+      </div>
+      <p class="fine">Runs on your laptop. Video stays in your browser; only 21 hand points per frame go to the local Flask server.</p>
+    </div>
+    <div class="scanner glass" aria-label="Animated hand gesture preview">
+      <svg id="heroHand" class="hero-hand"></svg>
+      <div class="scan-label"><span class="dot"></span><span id="heroLabel">Air Mouse</span></div>
+    </div>
+  </div>
+
+  <h2 class="section-title">What you can do</h2>
+  <div class="grid g3">
+    <article class="glass pad"><h3>Move the cursor</h3><p>Point with your index finger. A smoothed on-screen cursor follows the fingertip, and it steadies itself when you hold still.</p></article>
+    <article class="glass pad"><h3>Click without touching</h3><p>Pinch thumb and index finger together. The cursor freezes as you pinch so the click lands where you aimed.</p></article>
+    <article class="glass pad"><h3>Scroll, pause, confirm, reset</h3><p>Two fingers scroll, an open palm pauses, a thumbs up confirms and a closed fist returns you to the dashboard.</p></article>
+    <article class="glass pad"><h3>Stable by design</h3><p>Majority voting over recent frames, confidence checks, hold times and cooldowns stop flicker and accidental repeat clicks.</p></article>
+    <article class="glass pad"><h3>Honest analytics</h3><p>Every number on the analytics page is counted from the gestures recognised in your current session.</p></article>
+    <article class="glass pad"><h3>Safe by default</h3><p>The cursor only exists inside this web page. AirControl never moves your real mouse or touches other apps.</p></article>
+  </div>
+
+  <h2 class="section-title">How it works</h2>
+  <ol class="steps">
+    <li class="glass pad"><h3>Capture</h3><p>The browser opens your webcam after you grant permission.</p></li>
+    <li class="glass pad"><h3>Detect</h3><p>MediaPipe finds the hand and returns 21 landmarks per frame.</p></li>
+    <li class="glass pad"><h3>Analyse</h3><p>Flask (NumPy) measures finger extension, pinch distance and thumb direction.</p></li>
+    <li class="glass pad"><h3>Stabilise</h3><p>A majority vote, hold times and cooldowns turn noisy frames into stable gestures.</p></li>
+    <li class="glass pad"><h3>Act</h3><p>Gestures become cursor moves, clicks, scrolls and animations on the page.</p></li>
+  </ol>
+
+  <h2 class="section-title">Technology</h2>
+  <div class="chips">
+    <span class="chip">MediaPipe Hand Landmarker</span><span class="chip">Python 3 · Flask</span><span class="chip">NumPy</span>
+    <span class="chip">HTML · CSS · JavaScript</span><span class="chip">Chart.js</span><span class="chip">WebAssembly</span>
+  </div>
+</section>
+
+<!-- ============================ DASHBOARD ============================ -->
+<section class="view" id="view-dashboard" hidden>
+  <div class="dash">
+    <div class="glass cam-card">
+      <div class="cam-stage" id="camStage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="cam-idle" id="camIdle">
+          <p>Camera is off</p>
+          <button class="btn primary" id="idleStart" type="button">Start camera</button>
+          <p class="fine">Your browser will ask for permission. Video never leaves this page.</p>
+        </div>
+        <div class="cam-banner" id="camBanner" hidden></div>
+        <div class="gesture-chip" id="camChip" hidden><span id="chipText">—</span></div>
+      </div>
+      <div class="alert" id="camError" role="alert" hidden></div>
+      <div class="row controls">
+        <button class="btn primary" id="btnStart" type="button">Start camera</button>
+        <button class="btn" id="btnStop" type="button" disabled>Stop camera</button>
+        <button class="btn" id="btnPause" type="button" disabled>Pause controls</button>
+        <span class="fine kbd">Keyboard: <b>C</b> camera, <b>P</b> pause, <b>Esc</b> stop</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="glass pad">
+        <h3>Detected gesture</h3>
+        <div class="big-gesture" id="gName">No hand</div>
+        <div class="bar"><i id="gConf" style="width:0%"></i></div>
+        <div class="kv"><span>Recognition status</span><b id="gStatus">Camera off</b></div>
+        <div class="kv"><span>Pinch distance</span><b id="gPinch">—</b></div>
+        <div class="kv"><span>Fingers up</span><b id="gFingers">—</b></div>
+      </div>
+      <div class="glass pad">
+        <h3>Cursor tracking</h3>
+        <canvas id="miniMap" width="320" height="170"></canvas>
+      </div>
+      <div class="glass pad">
+        <h3>System status</h3>
+        <div class="kv"><span>Camera</span><b id="sCam">Off</b></div>
+        <div class="kv"><span>Hand tracker</span><b id="sModel">Not loaded</b></div>
+        <div class="kv"><span>Flask backend</span><b id="sApi">Checking…</b></div>
+        <div class="kv"><span>Tracking speed</span><b id="sFps">—</b></div>
+        <div class="kv"><span>Round trip</span><b id="sLat">—</b></div>
+      </div>
+    </div>
+
+    <div class="glass pad practice">
+      <h3>Practice zone</h3>
+      <p class="fine">Move the cursor here with a pointing finger. Pinch to click and thumbs up to confirm. The mouse works too.</p>
+      <div class="row">
+        <button class="btn" id="pCount" type="button">Clicks: 0</button>
+        <button class="btn" id="pToggle" type="button" aria-pressed="false">Lights: off</button>
+        <div class="confirm-box" id="pConfirm">Confirmed 0 times</div>
+      </div>
+    </div>
+    <div class="glass pad log-card">
+      <h3>Event log</h3>
+      <ul id="log" class="log"><li class="muted">Events appear here as gestures are recognised.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GESTURE LIBRARY ============================ -->
+<section class="view" id="view-gestures" hidden>
+  <h1 class="page-title">Gesture library</h1>
+  <p class="lead narrow">Six gestures, each with the action it triggers and the measurement behind it. Keep your hand about an arm's length from the camera, palm facing it.</p>
+  <div class="grid g3" id="gestureGrid"></div>
+  <div class="glass pad tips">
+    <h3>For best results</h3>
+    <p>Light your face and hand from the front. Keep your hand fully in frame. Pause between gestures for a moment so the recogniser can settle. If a gesture is too sensitive or too stubborn, adjust the thresholds in <code>backend/config.py</code>.</p>
+  </div>
+</section>
+
+<!-- ============================ ANALYTICS ============================ -->
+<section class="view" id="view-analytics" hidden>
+  <div class="row between">
+    <h1 class="page-title">Session analytics</h1>
+    <button class="btn small" id="resetStats" type="button">Reset session stats</button>
+  </div>
+  <div class="grid g4" id="statCards"></div>
+  <div class="split">
+    <div class="glass pad"><h3>Recognition activity</h3><p class="fine">Gestures recognised per 10 seconds of camera time.</p><div class="chart-box"><canvas id="activityChart"></canvas><p class="empty" id="chartEmpty">No gestures yet. Start the camera and try a few.</p></div></div>
+    <div class="glass pad"><h3>Usage by gesture</h3><div id="usageBars"></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">AirControl · B.Tech AI/ML micro-project · MediaPipe + Flask + NumPy</footer>
+
+<div class="hud" id="hud" hidden><span class="dot"></span><span id="hudText">—</span></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="air-cursor" hidden></div>
+<div class="burst" id="burst" aria-hidden="true"></div>
+
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

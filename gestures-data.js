@@ -1,0 +1,21 @@
+// Copy for the gesture library. Rules mirror backend/gesture_engine.py and backend/config.py.
+export const GESTURES = [
+  { id: "POINT", name: "Air Mouse", action: "Moves the cursor", color: "#22d3ee",
+    how: "Raise only your index finger and point it at the camera. The cursor follows your fingertip.",
+    rule: "Index finger extended, middle, ring and pinky curled. Fingertip position is mirrored, mapped from the central part of the camera image to the full screen, and smoothed." },
+  { id: "PINCH", name: "Air Click", action: "Clicks what the cursor is over", color: "#3b82f6",
+    how: "Touch your thumb tip to your index fingertip, then release. One pinch is one click.",
+    rule: "Thumb-tip to index-tip distance below 0.30 of the hand size. The cursor freezes as you close, and clicks have a 0.7 second cooldown." },
+  { id: "OPEN_PALM", name: "Open Palm", action: "Pauses the cursor", color: "#fbbf24",
+    how: "Show a flat hand with all fingers spread. The cursor stays where it was and a paused state appears.",
+    rule: "All four fingers extended. Point again to resume exactly at your fingertip." },
+  { id: "TWO_FINGER", name: "Two-Finger Scroll", action: "Scrolls the page", color: "#a78bfa",
+    how: "Raise index and middle fingers together. Move your hand up to scroll up and down to scroll down.",
+    rule: "Index and middle extended, ring and pinky curled. Scroll speed follows the vertical travel of your fingertips, with a small dead zone against jitter." },
+  { id: "THUMBS_UP", name: "Thumbs Up", action: "Confirms with an animation", color: "#34d399",
+    how: "Make a fist with your thumb pointing straight up and hold it for a moment.",
+    rule: "Four fingers curled, thumb pointing within about 45° of vertical. Fires after a 0.35 second hold, then waits 1.5 seconds." },
+  { id: "FIST", name: "Closed Fist", action: "Resets and returns to the dashboard", color: "#f472b6",
+    how: "Close your hand into a fist and hold it for about half a second.",
+    rule: "All four fingers curled and the thumb not pointing up. Fires after a 0.6 second hold, then waits 1.5 seconds." },
+];
